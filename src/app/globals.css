@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+/* Player tokens mirrored from the original Side Quest app (sky/plum candy). */
+:root {
+  color-scheme: light dark;
+  --sky1: #7ed6ff;
+  --sky2: #d8f4ff;
+  --ink: #3b1f5c;
+  --muted: #7a6a93;
+  --card: #ffffff;
+  --card-edge: #e3d5f5;
+  --path: #fff1c9;
+  --path-edge: #e2ae3a;
+  --gold: #ffc93c;
+  --gold-d: #c98a00;
+  --sheet: #ffffff;
+  --chip: #f3ecff;
+  --plum: #3b1f5c;
+  --plum-shadow: #1b1240;
+  --purple: #7a3fc0;
+  --purple-d: #5b2a96;
+  --done: #3bbf5a;
+  --done-d: #23873c;
+  --pending: #ffb020;
+  --drop: rgb(59 31 92 / 0.35);
+  --scrim: rgb(27 18 64 / 0.45);
+  --badge: #ff5d5d;
+  --perk: #fff3c4;
+  --perk-ink: #7a5200;
+  --field: #ffffff;
+  --field-ink: #3b1f5c;
+  --err: #e5484d;
+  --status-ok: #d9f7d1;
+  --status-ok-ink: #1f6b2f;
+  --status-no: #ffe0e0;
+  --status-no-ink: #a12b2b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky1: #1b1240;
+    --sky2: #3a2373;
+    --ink: #f7f0ff;
+    --muted: #c3b4e2;
+    --card: #2a1b54;
+    --card-edge: #4a3486;
+    --path: #ffe6a1;
+    --path-edge: #b98a20;
+    --sheet: #241747;
+    --chip: #3a2a6b;
+  }
+}
+
+:root[data-theme="dark"] {
+  --sky1: #1b1240;
+  --sky2: #3a2373;
+  --ink: #f7f0ff;
+  --muted: #c3b4e2;
+  --card: #2a1b54;
+  --card-edge: #4a3486;
+  --path: #ffe6a1;
+  --path-edge: #b98a20;
+  --sheet: #241747;
+  --chip: #3a2a6b;
+}
+
+@theme inline {
+  --color-sky1: var(--sky1);
+  --color-sky2: var(--sky2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-card-edge: var(--card-edge);
+  --color-path: var(--path);
+  --color-path-edge: var(--path-edge);
+  --color-gold: var(--gold);
+  --color-gold-d: var(--gold-d);
+  --color-sheet: var(--sheet);
+  --color-chip: var(--chip);
+  --color-plum: var(--plum);
+  --color-plum-shadow: var(--plum-shadow);
+  --color-purple: var(--purple);
+  --color-purple-d: var(--purple-d);
+  --color-done: var(--done);
+  --color-done-d: var(--done-d);
+  --color-pending: var(--pending);
+  --color-scrim: var(--scrim);
+  --color-badge: var(--badge);
+  --color-perk: var(--perk);
+  --color-perk-ink: var(--perk-ink);
+  --color-field: var(--field);
+  --color-field-ink: var(--field-ink);
+  --color-err: var(--err);
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-ink: var(--status-ok-ink);
+  --color-status-no: var(--status-no);
+  --color-status-no-ink: var(--status-no-ink);
+  --font-sans: var(--font-baloo);
+
+  --shadow-candy-btn: inset 0 -4px 0 var(--d, var(--purple-d)), 0 4px 0 rgb(0 0 0 / 0.15);
+  --shadow-candy-card: 0 7px 0 var(--card-edge), 0 12px 24px rgb(59 31 92 / 0.12);
+  --shadow-candy-nav: 0 6px 0 var(--card-edge), 0 10px 30px rgb(59 31 92 / 0.2);
+  --shadow-candy-label: 0 3px 0 rgb(59 31 92 / 0.25);
+  --text-shadow-candy-title: 0 2px 0 var(--purple), 0 4px 0 var(--purple-d), 0 7px 0 var(--drop);
+  --text-shadow-candy-btn: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+
+@theme {
+  --animate-bob: bob 1.6s ease-in-out infinite;
+  --animate-pop: pop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-sheet-up: sheet-up 0.25s ease-out;
+
+  @keyframes bob {
+    50% {
+      translate: -50% -112%;
+    }
+  }
+  @keyframes pop {
+    0% {
+      scale: 0.2;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+}
+
+/* Candy node fill: gloss highlight over the category colour. */
+@utility candy-node {
+  background:
+    radial-gradient(circle at 35% 28%, rgb(255 255 255 / 0.75) 0 14%, transparent 15%),
+    var(--c);
+  box-shadow:
+    inset 0 -6px 0 var(--d),
+    0 6px 0 var(--drop);
+}
+
+/* Quest map background: grass and water, as in the original. */
+@utility world-map-bg {
+  background:
+    radial-gradient(circle at 18% 12%, #d6f7c4 0 10%, transparent 11%),
+    radial-gradient(circle at 82% 40%, #d6f7c4 0 9%, transparent 10%),
+    radial-gradient(circle at 20% 70%, #c9f1ff 0 12%, transparent 13%),
+    linear-gradient(180deg, #b5eda0, #a6e8c4 35%, #92ddf2 65%, #bdefa5);
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font-baloo), system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 60%) fixed;
+  background-color: var(--sky1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--purple);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
