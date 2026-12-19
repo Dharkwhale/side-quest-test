@@ -4,7 +4,6 @@ import "./globals.css";
 
 const baloo = Baloo_2({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
   variable: "--font-baloo",
 });
 
