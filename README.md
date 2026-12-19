@@ -83,3 +83,5 @@ npm run lint
    then reset in My progress.
 5. Note any distance that looks wrong. That tells us which pins to fix
    first.
+
+Preview deployment trigger: Vercel preview for feat/mvp-test phone testing.
