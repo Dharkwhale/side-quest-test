@@ -437,18 +437,43 @@ function QuestMap({
         All 12 stops on the winding path, grouped by quest. Tap a stop to see
         it and check in.
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {quests.map((q) => (
-          <button
-            key={q.id}
-            type="button"
-            onClick={() => onQuest(q.id)}
-            className="min-h-11 rounded-full px-3 py-2 text-sm font-extrabold text-white shadow-candy-btn"
-            style={{ background: q.color, "--d": q.shadow } as React.CSSProperties}
-          >
-            {q.icon} {q.name}
-          </button>
-        ))}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {quests.map((q) => {
+          const done = q.stops.filter((id) => checkins[id]).length;
+          return (
+            <button
+              key={q.id}
+              type="button"
+              onClick={() => onQuest(q.id)}
+              aria-label={`${q.name}, ${done} of 3 stops done`}
+              className="shadow-candy-btn flex min-h-[104px] flex-col items-start justify-between gap-2 rounded-[22px] p-3 text-left text-white transition-transform active:scale-[0.98]"
+              style={
+                {
+                  background: `linear-gradient(145deg, ${q.color}, ${q.shadow})`,
+                  "--d": q.shadow,
+                } as React.CSSProperties
+              }
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/25 text-xl shadow-inner">
+                <span aria-hidden>{q.icon}</span>
+              </span>
+              <span className="text-[15px] font-extrabold leading-tight">
+                {q.name}
+              </span>
+              <span className="flex items-center gap-1.5 text-xs font-bold text-white/90">
+                <span className="flex gap-1" aria-hidden>
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className={`h-2 w-2 rounded-full ${i < done ? "bg-white" : "bg-white/35"}`}
+                    />
+                  ))}
+                </span>
+                {done}/3 stops
+              </span>
+            </button>
+          );
+        })}
       </div>
       <div
         className="world-map-bg relative mt-5 overflow-hidden rounded-[30px] shadow-candy-card"
