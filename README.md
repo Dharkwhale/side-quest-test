@@ -36,8 +36,8 @@ evidence:
 
 ## Honest caveats
 
-- Only 11 of the 24 stop pins were verified from public sources matching
-  name and area. The other 13 are marked "Photo check-in" and open a Google
+- 12 of the 24 stops have a location check from public sources matching
+  name and area. The other 12 are marked "Photo check-in" and open a Google
   Maps search instead of a guessed pin. Their check-ins save flagged
   until the pin is confirmed on the ground.
 - Costs and times are estimates to verify, not confirmed prices or hours.
