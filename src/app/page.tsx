@@ -190,7 +190,7 @@ export default function Home() {
           </div>
           <p className="mt-6 rounded-2xl bg-chip p-4 text-sm font-semibold text-ink">
             This is a test build. Costs and times are estimates to verify, and
-            stops marked Pin to verify do not have a confirmed map pin yet.
+            stops marked Photo check-in do not have a confirmed location yet, so your photo and note are the proof there.
           </p>
         </main>
       )}
@@ -722,7 +722,7 @@ function QuestView({
                       {s.visited ? "Tunde has been here" : "To verify"}
                     </span>
                     <span className="rounded-full bg-chip px-2 py-0.5 text-xs font-extrabold text-ink">
-                      {s.lat !== null ? "Pin verified" : "Pin to verify"}
+                      {s.lat !== null ? "Location check on" : "Photo check-in"}
                     </span>
                     {ci && (
                       <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${ci.status === "verified" ? "bg-status-ok text-status-ok-ink" : "bg-perk text-perk-ink"}`}>
@@ -999,7 +999,7 @@ function StopSheet({
     if (!anyway && !withinRadius) {
       setError(
         stop.lat === null
-          ? "This stop's pin is still to verify, so location cannot verify you yet. Use Check in anyway and it will be flagged for the host."
+          ? "This is a photo check-in stop, so location cannot verify you here. Use Check in anyway and it will be flagged for the host."
           : gpsNumbers.distanceM === null
             ? "No GPS fix yet. Tap Find my location, or use Check in anyway and it will be flagged for the host."
             : `You look about ${fmtM(gpsNumbers.distanceM)} from this stop, outside the ${radius} m check-in radius. Move closer, or use Check in anyway and it will be flagged for the host.`,
@@ -1011,7 +1011,7 @@ function StopSheet({
     const reason = verified
       ? `Verified by location: about ${fmtM(gpsNumbers.distanceM ?? 0)} away.`
       : stop.lat === null
-        ? "Flagged for host: pin to verify, photo and note are the proof."
+        ? "Flagged for host: photo check-in stop, photo and note are the proof."
         : gpsNumbers.distanceM !== null
           ? `Flagged for host: checked in anyway at about ${fmtM(gpsNumbers.distanceM)} from the stop.`
           : "Flagged for host: checked in anyway without a GPS fix, photo and note are the proof.";
@@ -1055,7 +1055,7 @@ function StopSheet({
             {stop.visited ? "Tunde has been here" : "To verify"}
           </span>
           <span className="rounded-full bg-chip px-2 py-0.5 text-xs font-extrabold text-ink">
-            {stop.lat !== null ? "Pin verified" : "Pin to verify"}
+            {stop.lat !== null ? "Location check on" : "Photo check-in"}
           </span>
           <span className="rounded-full bg-chip px-2 py-0.5 text-xs font-extrabold text-ink">
             Check-in radius {radius} m
@@ -1143,8 +1143,8 @@ function StopSheet({
               {gps.distanceM !== null
                 ? withinRadius
                   ? ` You are about ${fmtM(gps.distanceM)} from this stop, inside the ${radius} m radius. You can check in verified.`
-                  : ` You look about ${fmtM(gps.distanceM)} from this stop, outside the ${radius} m radius. That can mean a wrong pin or GPS drift, not just distance.`
-                : " This stop's pin is to verify, so distance cannot be checked yet."}
+                  : ` You look about ${fmtM(gps.distanceM)} from this stop, outside the ${radius} m radius. If you are actually here, your location may still be settling.`
+                : " This is a photo check-in stop, so distance cannot be checked here. Your photo and note are the proof."}
               {gps.accuracyM > 150 &&
                 " Your location looks rough right now, so treat the distance as approximate. Your photo and note still count."}
             </p>
