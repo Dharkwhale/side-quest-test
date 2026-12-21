@@ -24,7 +24,7 @@ Photo plus a short note is the main proof. Location is supporting
 evidence:
 
 - GPS watches for up to 25 seconds and keeps the best accuracy fix,
-  showing live accuracy and distance from the stop before you submit.
+  showing distance from the stop before you submit.
 - Check-in radius is 500 m for large places (mall, park, market, zoo,
   gardens, amusement park) and 300 m for the rest.
 - Accuracy worse than 150 m is a warning, not a hard block, when a photo
@@ -75,8 +75,8 @@ npm run lint
 ## Phone test checklist
 
 1. Pick Bodija, open a quest, check the map in Light and Dark.
-2. At one stop, add a photo and note, allow location, watch the accuracy
-   and distance numbers.
+2. At one stop, add a photo and note, allow location, watch the
+   distance number.
 3. Try one Check in anyway and confirm it shows flagged, not waiting for
    admin.
 4. Finish the 3 stops, answer the feedback, copy the WhatsApp result,
