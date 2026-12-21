@@ -1009,11 +1009,11 @@ function StopSheet({
     stopWatch();
     const verified = !anyway && withinRadius;
     const reason = verified
-      ? `Verified by location: about ${fmtM(gpsNumbers.distanceM ?? 0)} away, GPS accurate to about ${Math.round(gpsNumbers.accuracyM ?? 0)} m.`
+      ? `Verified by location: about ${fmtM(gpsNumbers.distanceM ?? 0)} away.`
       : stop.lat === null
         ? "Flagged for host: pin to verify, photo and note are the proof."
         : gpsNumbers.distanceM !== null
-          ? `Flagged for host: checked in anyway at about ${fmtM(gpsNumbers.distanceM)} from the stop, GPS accurate to about ${Math.round(gpsNumbers.accuracyM ?? 0)} m.`
+          ? `Flagged for host: checked in anyway at about ${fmtM(gpsNumbers.distanceM)} from the stop.`
           : "Flagged for host: checked in anyway without a GPS fix, photo and note are the proof.";
     onSave({
       photo,
@@ -1132,23 +1132,21 @@ function StopSheet({
         <div aria-live="polite" className="mt-2 grid gap-2">
           {gps.kind === "watching" && (
             <p className="rounded-2xl bg-chip p-3 font-semibold text-ink">
-              Watching GPS for up to 25 seconds and keeping the best fix.
-              {gps.accuracyM !== null &&
-                ` Best so far: accurate to about ${Math.round(gps.accuracyM)} m.`}
+              Finding your location, keep this open.
               {gps.distanceM !== null &&
                 ` About ${fmtM(gps.distanceM)} from this stop.`}
             </p>
           )}
           {gps.kind === "done" && (
             <p className={`rounded-2xl p-3 font-semibold ${withinRadius ? "bg-status-ok text-status-ok-ink" : "bg-perk text-perk-ink"}`}>
-              GPS accurate to about {Math.round(gps.accuracyM)} m.
+              Location found.
               {gps.distanceM !== null
                 ? withinRadius
                   ? ` You are about ${fmtM(gps.distanceM)} from this stop, inside the ${radius} m radius. You can check in verified.`
                   : ` You look about ${fmtM(gps.distanceM)} from this stop, outside the ${radius} m radius. That can mean a wrong pin or GPS drift, not just distance.`
                 : " This stop's pin is to verify, so distance cannot be checked yet."}
               {gps.accuracyM > 150 &&
-                " Accuracy is worse than 150 m, so treat the distance as rough. Your photo and note still count."}
+                " Your location looks rough right now, so treat the distance as approximate. Your photo and note still count."}
             </p>
           )}
           {gps.kind === "denied" && (
