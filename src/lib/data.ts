@@ -69,7 +69,7 @@ export const STOPS: Stop[] = [
 
 export const QUESTS: Quest[] = [
   { id: "ikeja-allen", city: "ikeja", name: "Allen Culture & Film", icon: "🎬", color: "#FF6B5B", shadow: "#C9412F", stops: ["kalakuta", "kap", "uni-suya"], time: "About 3 to 4 hours (estimate)", cost: "₦₦ per person · estimate to verify" },
-  { id: "ikeja-omole", city: "ikeja", name: "Omole Food Run", icon: "🍕", color: "#9B5DE5", shadow: "#6B34B0", stops: ["panarottis-omole", "norma-omole", "kilimanjaro-omole"], time: "About 2 hours (estimate)", cost: "₦₦ per person · estimate to verify" },
+  { id: "ikeja-omole", city: "ikeja", name: "Omole Food Run", icon: "🍕", color: "#9B5DE5", shadow: "#6B34B0", stops: ["panarottis-omole", "kilimanjaro-omole", "norma-omole"], time: "About 2 hours (estimate)", cost: "₦₦ per person · estimate to verify" },
   { id: "ikeja-tech", city: "ikeja", name: "Tech, Ofada & Mall", icon: "🛒", color: "#00BFA6", shadow: "#008573", stops: ["computer-village", "ofada-boy", "icm"], time: "About 3 to 4 hours (estimate)", cost: "₦₦ per person · estimate to verify" },
   { id: "ikeja-parks", city: "ikeja", name: "Parks & Shrine Night", icon: "🎶", color: "#FF9F1C", shadow: "#C46F00", stops: ["jjt", "ndubuisi", "shrine"], time: "About 4 hours, ending in the evening (estimate)", cost: "₦₦ per person · estimate to verify" },
   { id: "bodija-market-q", city: "bodija", name: "Market & Amala Run", icon: "🍲", color: "#FF6B5B", shadow: "#C9412F", stops: ["bodija-market", "amala-skye", "ultima"], time: "About 3 hours (estimate)", cost: "₦₦ per person · estimate to verify" },
