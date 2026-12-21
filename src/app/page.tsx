@@ -903,7 +903,7 @@ function StopSheet({
   const [error, setError] = useState("");
   const watchRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const radius = stop.large ? 500 : 300;
+  const radius = stop.large ? 1000 : 300; // TEMP radius for Omole ground test, revert to 500
 
   const stopWatch = useCallback(() => {
     if (watchRef.current !== null) {
