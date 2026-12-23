@@ -1327,6 +1327,18 @@ function StopSheet({
               </p>
             )}
           </div>
+          <p className="mt-3 text-center text-sm font-bold text-muted">
+            Saved captures on this phone: {Object.keys(captures).length}
+            {Object.keys(captures).length > 0 &&
+              ` (${Object.values(captures).map((c) => c.stopName).join(", ")})`}
+          </p>
+          {Object.keys(captures).length === 0 && (
+            <p className="mt-2 rounded-2xl bg-chip p-3 text-center text-sm font-semibold text-ink">
+              No saved captures yet, so there is nothing to copy. The copy
+              buttons appear here after your first green &ldquo;Good enough to
+              send&rdquo; capture at an entrance.
+            </p>
+          )}
           {(capture.kind === "done" || (capture.kind === "idle" && captures[stop.id])) && (
             <button
               type="button"
@@ -1343,7 +1355,7 @@ function StopSheet({
               📋 Copy coordinates for this stop
             </button>
           )}
-          {Object.keys(captures).length > 1 && (
+          {Object.keys(captures).length > 0 && (
             <button
               type="button"
               onClick={() =>
