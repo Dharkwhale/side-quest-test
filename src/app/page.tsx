@@ -899,6 +899,7 @@ type CaptureState =
   | { kind: "idle" }
   | { kind: "watching"; best: PinCapture | null }
   | { kind: "done"; best: PinCapture }
+  | { kind: "rough"; best: PinCapture }
   | { kind: "denied" }
   | { kind: "unavailable" }
   | { kind: "timeout" };
@@ -1019,18 +1020,21 @@ function StopSheet({
         stopCapture();
         if (err.code === err.PERMISSION_DENIED) setCapture({ kind: "denied" });
         else if (err.code === err.TIMEOUT && !best) setCapture({ kind: "timeout" });
-        else if (best) {
+        else if (best && best.accuracyM <= 75) {
           saveCapture(best);
           setCapture({ kind: "done", best });
-        } else setCapture({ kind: "unavailable" });
+        } else if (best) setCapture({ kind: "rough", best });
+        else setCapture({ kind: "unavailable" });
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
     );
     captureTimerRef.current = setTimeout(() => {
       stopCapture();
-      if (best) {
+      if (best && best.accuracyM <= 75) {
         saveCapture(best);
         setCapture({ kind: "done", best });
+      } else if (best) {
+        setCapture({ kind: "rough", best });
       } else {
         setCapture({ kind: "timeout" });
       }
@@ -1269,6 +1273,14 @@ function StopSheet({
                 {Math.round(captures[stop.id].accuracyM)} m).
               </p>
             )}
+            {capture.kind === "rough" && (
+              <p className="rounded-2xl bg-perk p-3 font-semibold text-perk-ink">
+                Too rough to trust: accuracy about{" "}
+                {Math.round(capture.best.accuracyM)} m, so this was not saved.
+                Step just outside the entrance, away from cover, and capture
+                again. Aim for under 50 m.
+              </p>
+            )}
             {capture.kind === "denied" && (
               <p className="rounded-2xl bg-status-no p-3 font-semibold text-status-no-ink">
                 Location permission denied. Allow location for this site in
@@ -1310,6 +1322,20 @@ function StopSheet({
               className="mt-2 min-h-11 w-full rounded-full bg-chip py-3 font-extrabold text-ink"
             >
               📋 Copy all {Object.keys(captures).length} saved captures
+            </button>
+          )}
+          {Object.keys(captures).length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.removeItem(CAPTURE_KEY);
+                setCaptures({});
+                setCapture({ kind: "idle" });
+                setCopied("");
+              }}
+              className="mt-2 min-h-11 w-full rounded-full py-2 text-sm font-extrabold text-muted underline"
+            >
+              Clear saved captures on this phone
             </button>
           )}
           {copied && (
