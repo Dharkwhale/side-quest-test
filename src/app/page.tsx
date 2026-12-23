@@ -1263,9 +1263,11 @@ function StopSheet({
                     <button
                       type="button"
                       onClick={() => {
+                        const best = capture.best;
+                        if (!best) return;
                         stopCapture();
-                        saveCapture(capture.best);
-                        setCapture({ kind: "done", best: capture.best });
+                        saveCapture(best);
+                        setCapture({ kind: "done", best });
                       }}
                       className="mt-2 min-h-11 w-full rounded-full bg-done py-3 font-extrabold text-white shadow-candy-btn"
                     >
