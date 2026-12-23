@@ -1020,7 +1020,7 @@ function StopSheet({
         stopCapture();
         if (err.code === err.PERMISSION_DENIED) setCapture({ kind: "denied" });
         else if (err.code === err.TIMEOUT && !best) setCapture({ kind: "timeout" });
-        else if (best && best.accuracyM <= 75) {
+        else if (best && best.accuracyM <= 50) {
           saveCapture(best);
           setCapture({ kind: "done", best });
         } else if (best) setCapture({ kind: "rough", best });
@@ -1030,7 +1030,7 @@ function StopSheet({
     );
     captureTimerRef.current = setTimeout(() => {
       stopCapture();
-      if (best && best.accuracyM <= 75) {
+      if (best && best.accuracyM <= 50) {
         saveCapture(best);
         setCapture({ kind: "done", best });
       } else if (best) {
@@ -1230,7 +1230,7 @@ function StopSheet({
           <p className="mt-1 text-sm font-semibold text-muted">
             For fixing this stop&apos;s pin. Stand at the entrance, tap capture,
             and keep this open while it settles. Then copy the coordinates and
-            send them to Tunde. Captures save on this phone.
+            paste them into the chat with Rio. Captures save on this phone, so you can copy all of them when you are back.
           </p>
           <button
             type="button"
@@ -1246,15 +1246,46 @@ function StopSheet({
           </button>
           <div aria-live="polite" className="mt-2 grid gap-2">
             {capture.kind === "watching" && (
-              <p className="rounded-2xl bg-chip p-3 font-semibold text-ink">
-                {capture.best
-                  ? `Settling… best so far ${capture.best.lat.toFixed(6)}, ${capture.best.lng.toFixed(6)} (accuracy about ${Math.round(capture.best.accuracyM)} m).`
-                  : "Finding your exact spot, keep this open."}
-              </p>
+              <div
+                className={`rounded-2xl p-3 font-semibold ${capture.best && capture.best.accuracyM <= 50 ? "bg-status-ok text-status-ok-ink" : "bg-perk text-perk-ink"}`}
+              >
+                {!capture.best ? (
+                  <p>Finding your exact spot, keep this open. Target: accuracy 50 m or better.</p>
+                ) : capture.best.accuracyM <= 50 ? (
+                  <>
+                    <p className="text-lg font-extrabold">
+                      ✓ Good enough: accuracy about {Math.round(capture.best.accuracyM)} m
+                    </p>
+                    <p className="text-sm">
+                      That is inside the 50 m target. Keep standing here a few
+                      more seconds for a tighter fix, or use this capture now.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopCapture();
+                        saveCapture(capture.best);
+                        setCapture({ kind: "done", best: capture.best });
+                      }}
+                      className="mt-2 min-h-11 w-full rounded-full bg-done py-3 font-extrabold text-white shadow-candy-btn"
+                    >
+                      Use this capture now
+                    </button>
+                  </>
+                ) : (
+                  <p>
+                    Not yet: accuracy about {Math.round(capture.best.accuracyM)} m.
+                    Target is 50 m or better. Stay just outside the entrance,
+                    away from cover, and let it settle.
+                  </p>
+                )}
+              </div>
             )}
             {capture.kind === "done" && (
               <div className="rounded-2xl bg-status-ok p-3 font-semibold text-status-ok-ink">
-                <p>Captured for {stop.name}:</p>
+                <p className="text-lg font-extrabold">
+                  ✓ Good enough to send. Captured for {stop.name}:
+                </p>
                 <p className="mt-1 break-all text-lg font-extrabold">
                   {capture.best.lat.toFixed(6)}, {capture.best.lng.toFixed(6)}
                 </p>
@@ -1278,7 +1309,7 @@ function StopSheet({
                 Too rough to trust: accuracy about{" "}
                 {Math.round(capture.best.accuracyM)} m, so this was not saved.
                 Step just outside the entrance, away from cover, and capture
-                again. Aim for under 50 m.
+                again. Target is 50 m or better, so this does not count yet.
               </p>
             )}
             {capture.kind === "denied" && (
@@ -1340,7 +1371,7 @@ function StopSheet({
           )}
           {copied && (
             <p className="mt-2 text-center text-sm font-bold text-muted">
-              Copied {copied}. Paste it to Tunde in chat.
+              Copied {copied}. Paste it into the chat with Rio.
             </p>
           )}
         </section>
