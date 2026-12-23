@@ -1327,7 +1327,7 @@ function StopSheet({
               </p>
             )}
           </div>
-          {(capture.kind === "done" || captures[stop.id]) && (
+          {(capture.kind === "done" || (capture.kind === "idle" && captures[stop.id])) && (
             <button
               type="button"
               onClick={() =>
