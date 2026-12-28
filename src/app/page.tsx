@@ -1400,13 +1400,13 @@ function StopSheet({
           1. Photo at this stop
         </label>
         <p className="text-sm font-semibold text-muted">
-          Take one now, or choose a photo you already took at this stop.
-          Choosing an existing photo helps on phones low on memory.
+          Take a live photo here at this stop. Old photos do not count.
         </p>
         <input
           id="checkin-photo"
           type="file"
           accept="image/*"
+          capture="environment"
           onChange={(e) => onPhoto(e.target.files?.[0])}
           className="mt-1 min-h-11 w-full rounded-2xl border-2 border-card-edge bg-field px-3 py-2 font-semibold text-field-ink"
         />
