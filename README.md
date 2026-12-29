@@ -41,7 +41,7 @@ evidence:
   Maps search instead of a guessed pin. Their check-ins save flagged
   until the pin is confirmed on the ground.
 - Costs and times are estimates to verify, not confirmed prices or hours.
-- Visited badges mean Tunde has personally been there (4 in Ikeja, 9 in
+- Visited badges mean Tunde has personally been there (7 in Ikeja, 9 in
   Bodija). Unvisited stops have no host note, on purpose.
 - Each phone tracks its own progress. There is no shared party state
   across phones in this test version.
