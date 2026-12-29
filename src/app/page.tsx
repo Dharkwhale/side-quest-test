@@ -886,6 +886,38 @@ type GpsState =
   | { kind: "unavailable" }
   | { kind: "timeout" };
 
+interface PinCapture {
+  stopId: string;
+  stopName: string;
+  lat: number;
+  lng: number;
+  accuracyM: number;
+  at: string;
+}
+
+type CaptureState =
+  | { kind: "idle" }
+  | { kind: "watching"; best: PinCapture | null }
+  | { kind: "done"; best: PinCapture }
+  | { kind: "rough"; best: PinCapture }
+  | { kind: "denied" }
+  | { kind: "unavailable" }
+  | { kind: "timeout" };
+
+const CAPTURE_KEY = "sq-pin-captures-v1";
+
+function loadCaptures(): Record<string, PinCapture> {
+  try {
+    const raw = localStorage.getItem(CAPTURE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, PinCapture>) : {};
+  } catch {
+    return {};
+  }
+}
+
+const captureText = (c: PinCapture) =>
+  `Pin capture: ${c.stopName}\n${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}\nAccuracy about ${Math.round(c.accuracyM)} m`;
+
 function StopSheet({
   stop,
   existing,
@@ -903,7 +935,16 @@ function StopSheet({
   const [error, setError] = useState("");
   const watchRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const captureWatchRef = useRef<number | null>(null);
+  const captureTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [capture, setCapture] = useState<CaptureState>({ kind: "idle" });
+  const [captures, setCaptures] = useState<Record<string, PinCapture>>({});
+  const [copied, setCopied] = useState("");
   const radius = stop.large ? 500 : 300;
+
+  useEffect(() => {
+    setCaptures(loadCaptures());
+  }, []);
 
   const stopWatch = useCallback(() => {
     if (watchRef.current !== null) {
@@ -916,7 +957,103 @@ function StopSheet({
     }
   }, []);
 
-  useEffect(() => stopWatch, [stopWatch]);
+  const stopCapture = useCallback(() => {
+    if (captureWatchRef.current !== null) {
+      navigator.geolocation.clearWatch(captureWatchRef.current);
+      captureWatchRef.current = null;
+    }
+    if (captureTimerRef.current) {
+      clearTimeout(captureTimerRef.current);
+      captureTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(
+    () => () => {
+      stopWatch();
+      stopCapture();
+    },
+    [stopWatch, stopCapture],
+  );
+
+  const saveCapture = useCallback((c: PinCapture) => {
+    setCaptures((prev) => {
+      const next = { ...prev, [c.stopId]: c };
+      try {
+        localStorage.setItem(CAPTURE_KEY, JSON.stringify(next));
+      } catch {
+        // Capture still shows on screen and can be copied.
+      }
+      return next;
+    });
+  }, []);
+
+  const startCapture = () => {
+    setCopied("");
+    if (!("geolocation" in navigator)) {
+      setCapture({ kind: "unavailable" });
+      return;
+    }
+    stopWatch();
+    stopCapture();
+    let best: PinCapture | null = null;
+    setCapture({ kind: "watching", best: null });
+    captureWatchRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const candidate: PinCapture = {
+          stopId: stop.id,
+          stopName: stop.name,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracyM: pos.coords.accuracy,
+          at: new Date().toISOString(),
+        };
+        if (!best || candidate.accuracyM < best.accuracyM) best = candidate;
+        setCapture({ kind: "watching", best });
+        if (best.accuracyM <= 15) {
+          stopCapture();
+          saveCapture(best);
+          setCapture({ kind: "done", best });
+        }
+      },
+      (err) => {
+        stopCapture();
+        if (err.code === err.PERMISSION_DENIED) setCapture({ kind: "denied" });
+        else if (err.code === err.TIMEOUT && !best) setCapture({ kind: "timeout" });
+        else if (best && best.accuracyM <= 50) {
+          saveCapture(best);
+          setCapture({ kind: "done", best });
+        } else if (best) setCapture({ kind: "rough", best });
+        else setCapture({ kind: "unavailable" });
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+    );
+    captureTimerRef.current = setTimeout(() => {
+      stopCapture();
+      if (best && best.accuracyM <= 50) {
+        saveCapture(best);
+        setCapture({ kind: "done", best });
+      } else if (best) {
+        setCapture({ kind: "rough", best });
+      } else {
+        setCapture({ kind: "timeout" });
+      }
+    }, 20000);
+  };
+
+  const copyText = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(label);
+  };
 
   const startGps = () => {
     setError("");
@@ -925,6 +1062,7 @@ function StopSheet({
       return;
     }
     stopWatch();
+    stopCapture();
     let best: { accuracyM: number; distanceM: number | null } | null = null;
     setGps({ kind: "watching", accuracyM: null, distanceM: null });
     watchRef.current = navigator.geolocation.watchPosition(
@@ -1041,6 +1179,7 @@ function StopSheet({
             type="button"
             onClick={() => {
               stopWatch();
+              stopCapture();
               onClose();
             }}
             aria-label="Close"
@@ -1086,6 +1225,171 @@ function StopSheet({
           🧭 {stop.lat !== null ? "Directions in Google Maps" : "Find it in Google Maps"}
         </a>
 
+        <section className="mt-6 rounded-3xl border-2 border-dashed border-card-edge p-4" aria-label="Pin capture">
+          <h3 className="text-lg font-extrabold">📌 Pin capture</h3>
+          <p className="mt-1 text-sm font-semibold text-muted">
+            For fixing this stop&apos;s pin. Stand at the entrance, tap capture,
+            and keep this open while it settles. Then copy the coordinates and
+            paste them into the chat with Rio. Captures save on this phone, so you can copy all of them when you are back.
+          </p>
+          <button
+            type="button"
+            onClick={startCapture}
+            disabled={capture.kind === "watching"}
+            className="mt-3 min-h-11 w-full rounded-full bg-purple py-3 font-extrabold text-white shadow-candy-btn disabled:opacity-60"
+          >
+            {capture.kind === "watching"
+              ? "Capturing… stand at the entrance"
+              : captures[stop.id]
+                ? "Capture this entrance again"
+                : "Capture entrance coordinates"}
+          </button>
+          <div aria-live="polite" className="mt-2 grid gap-2">
+            {capture.kind === "watching" && (
+              <div
+                className={`rounded-2xl p-3 font-semibold ${capture.best && capture.best.accuracyM <= 50 ? "bg-status-ok text-status-ok-ink" : "bg-perk text-perk-ink"}`}
+              >
+                {!capture.best ? (
+                  <p>Finding your exact spot, keep this open. Target: accuracy 50 m or better.</p>
+                ) : capture.best.accuracyM <= 50 ? (
+                  <>
+                    <p className="text-lg font-extrabold">
+                      ✓ Good enough: accuracy about {Math.round(capture.best.accuracyM)} m
+                    </p>
+                    <p className="text-sm">
+                      That is inside the 50 m target. Keep standing here a few
+                      more seconds for a tighter fix, or use this capture now.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const best = capture.best;
+                        if (!best) return;
+                        stopCapture();
+                        saveCapture(best);
+                        setCapture({ kind: "done", best });
+                      }}
+                      className="mt-2 min-h-11 w-full rounded-full bg-done py-3 font-extrabold text-white shadow-candy-btn"
+                    >
+                      Use this capture now
+                    </button>
+                  </>
+                ) : (
+                  <p>
+                    Not yet: accuracy about {Math.round(capture.best.accuracyM)} m.
+                    Target is 50 m or better. Stay just outside the entrance,
+                    away from cover, and let it settle.
+                  </p>
+                )}
+              </div>
+            )}
+            {capture.kind === "done" && (
+              <div className="rounded-2xl bg-status-ok p-3 font-semibold text-status-ok-ink">
+                <p className="text-lg font-extrabold">
+                  ✓ Good enough to send. Captured for {stop.name}:
+                </p>
+                <p className="mt-1 break-all text-lg font-extrabold">
+                  {capture.best.lat.toFixed(6)}, {capture.best.lng.toFixed(6)}
+                </p>
+                <p className="text-sm">
+                  Accuracy about {Math.round(capture.best.accuracyM)} m.
+                  {stop.lat !== null &&
+                    stop.lng !== null &&
+                    ` That is about ${fmtM(haversineM(capture.best.lat, capture.best.lng, stop.lat, stop.lng))} from the pin currently in the app.`}
+                </p>
+              </div>
+            )}
+            {capture.kind === "idle" && captures[stop.id] && (
+              <p className="rounded-2xl bg-chip p-3 font-semibold text-ink">
+                Saved capture for this stop: {captures[stop.id].lat.toFixed(6)},{" "}
+                {captures[stop.id].lng.toFixed(6)} (accuracy about{" "}
+                {Math.round(captures[stop.id].accuracyM)} m).
+              </p>
+            )}
+            {capture.kind === "rough" && (
+              <p className="rounded-2xl bg-perk p-3 font-semibold text-perk-ink">
+                Too rough to trust: accuracy about{" "}
+                {Math.round(capture.best.accuracyM)} m, so this was not saved.
+                Step just outside the entrance, away from cover, and capture
+                again. Target is 50 m or better, so this does not count yet.
+              </p>
+            )}
+            {capture.kind === "denied" && (
+              <p className="rounded-2xl bg-status-no p-3 font-semibold text-status-no-ink">
+                Location permission denied. Allow location for this site in
+                your browser settings, then capture again.
+              </p>
+            )}
+            {(capture.kind === "timeout" || capture.kind === "unavailable") && (
+              <p className="rounded-2xl bg-perk p-3 font-semibold text-perk-ink">
+                No exact fix yet. Step just outside the entrance, away from
+                cover, and capture again.
+              </p>
+            )}
+          </div>
+          <p className="mt-3 text-center text-sm font-bold text-muted">
+            Saved captures on this phone: {Object.keys(captures).length}
+            {Object.keys(captures).length > 0 &&
+              ` (${Object.values(captures).map((c) => c.stopName).join(", ")})`}
+          </p>
+          {Object.keys(captures).length === 0 && (
+            <p className="mt-2 rounded-2xl bg-chip p-3 text-center text-sm font-semibold text-ink">
+              No saved captures yet, so there is nothing to copy. The copy
+              buttons appear here after your first green &ldquo;Good enough to
+              send&rdquo; capture at an entrance.
+            </p>
+          )}
+          {(capture.kind === "done" || (capture.kind === "idle" && captures[stop.id])) && (
+            <button
+              type="button"
+              onClick={() =>
+                copyText(
+                  captureText(
+                    capture.kind === "done" ? capture.best : captures[stop.id],
+                  ),
+                  "this stop",
+                )
+              }
+              className="mt-2 min-h-11 w-full rounded-full bg-chip py-3 font-extrabold text-ink"
+            >
+              📋 Copy coordinates for this stop
+            </button>
+          )}
+          {Object.keys(captures).length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                copyText(
+                  Object.values(captures).map(captureText).join("\n\n"),
+                  `all ${Object.keys(captures).length} captures`,
+                )
+              }
+              className="mt-2 min-h-11 w-full rounded-full bg-chip py-3 font-extrabold text-ink"
+            >
+              📋 Copy all {Object.keys(captures).length} saved captures
+            </button>
+          )}
+          {Object.keys(captures).length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.removeItem(CAPTURE_KEY);
+                setCaptures({});
+                setCapture({ kind: "idle" });
+                setCopied("");
+              }}
+              className="mt-2 min-h-11 w-full rounded-full py-2 text-sm font-extrabold text-muted underline"
+            >
+              Clear saved captures on this phone
+            </button>
+          )}
+          {copied && (
+            <p className="mt-2 text-center text-sm font-bold text-muted">
+              Copied {copied}. Paste it into the chat with Rio.
+            </p>
+          )}
+        </section>
+
         <h3 className="mt-6 text-lg font-extrabold">Check in here</h3>
         <p className="text-sm font-semibold text-muted">
           Photo plus a short note is the main proof. Location is supporting
@@ -1095,6 +1399,9 @@ function StopSheet({
         <label htmlFor="checkin-photo" className="mt-4 block font-bold">
           1. Photo at this stop
         </label>
+        <p className="text-sm font-semibold text-muted">
+          Take a live photo here at this stop. Old photos do not count.
+        </p>
         <input
           id="checkin-photo"
           type="file"
